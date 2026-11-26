@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Plus, Search, Edit, Package, Eye, EyeOff, Trash2, Upload, Copy, Star, MoreHorizontal, Globe, Mic, PackagePlus, History, Barcode, Printer, Camera, Store, ChefHat } from 'lucide-react';
+import { Plus, Search, Edit, Package, Eye, EyeOff, Trash2, Upload, Copy, Star, MoreHorizontal, Globe, Mic, PackagePlus, History, Barcode, Printer, Camera, Store, ChefHat, RefreshCw } from 'lucide-react';
 import { useMenu } from '../../context/MenuContext';
 import { useImpresoras } from '../../context/ImpresorasContext';
 import { useAuth } from '../../context/AuthContext';
@@ -248,6 +248,12 @@ const ContenedorInventario = () => {
                         className="flex items-center gap-2 border border-stone-200 hover:bg-stone-50 text-stone-600 px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap shrink-0"
                     >
                         <PackagePlus size={16} /> Ingreso de mercadería
+                    </button>
+                    <button
+                        onClick={recargarProductos}
+                        className="flex items-center gap-2 border border-stone-200 hover:bg-stone-50 text-stone-600 px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap shrink-0"
+                    >
+                        <RefreshCw size={16} /> Recargar catálogo
                     </button>
                     <button
                         onClick={() => setModalProducto(null)}

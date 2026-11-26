@@ -63,6 +63,7 @@ export const MenuProvider = ({ children }: { children: ReactNode }) => {
     const [categorias, setCategorias] = useState<Categoria[]>([]);
     const [cargando, setCargando] = useState(true);
     const [compartidoForzado, setCompartidoForzado] = useState(false);
+    const [alcanceProductos, setAlcanceProductos] = useState<'local' | 'negocio'>('local');
 
     // Catálogo compartido a nivel negocio: solo aplica cuando el negocio
     // tiene 2+ sucursales (ver Etapa 1). `sucursales` sale de una consulta a
@@ -95,14 +96,23 @@ export const MenuProvider = ({ children }: { children: ReactNode }) => {
         return { ...base, ...ps } as Producto;
     };
 
-    const queryProductos = () =>
-        compartido && negocioId
-            ? supabase.from('productos')
+    const queryProductos = () => {
+        // Si se pide alcance a nivel negocio y hay negocio_id, traer todos los
+        // productos del negocio (sin filtrar por sucursal específica).
+        if (alcanceProductos === 'negocio' && negocioId) {
+            return supabase.from('productos').select('*').eq('negocio_id', negocioId).order('nombre');
+        }
+
+        if (compartido && negocioId) {
+            return supabase.from('productos')
                 .select('*, producto_sucursal!inner(stock_actual, stock_minimo, precio_venta, precio_costo)')
                 .eq('negocio_id', negocioId)
                 .eq('producto_sucursal.local_id', localId)
-                .order('nombre')
-            : supabase.from('productos').select('*').eq('local_id', localId).order('nombre');
+                .order('nombre');
+        }
+
+        return supabase.from('productos').select('*').eq('local_id', localId).order('nombre');
+    };
 
     // Punto único de carga del catálogo — lo usan tanto la carga inicial
     // como recargarProductos(), así los dos quedan sincronizados con el
@@ -471,6 +481,7 @@ export const MenuProvider = ({ children }: { children: ReactNode }) => {
             registrarMovimientoStock,
             agregarCategoria, editarCategoria, borrarCategoria,
             actualizarPreciosMasivo,
+            alcanceProductos, setAlcanceProductos,
         }}>
             {children}
         </MenuContext.Provider>

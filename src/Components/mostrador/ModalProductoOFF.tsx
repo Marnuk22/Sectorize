@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { AlertCircle, Barcode, CheckCircle2, Loader2, Search } from 'lucide-react';
 import { useMenu } from '../../context/MenuContext';
+import { useAuth } from '../../context/AuthContext';
 import { ErrorOFF, escanearCodigoBarras, type ResultadoEscaneo } from '../../logic/off';
+import { supabase } from '../../lib/supabase';
 import type { Producto } from '../../types';
 import { Boton, Campo, Etiqueta, ModalBase, Tarjeta } from '../ui/ComponentesBase';
 
@@ -25,6 +27,7 @@ interface Props {
  */
 const ModalProductoOFF = ({ abierto, codigoInicial = '', onCerrar, onAgregado }: Props) => {
     const { agregarProducto, categorias, productos } = useMenu();
+    const { localId, local } = useAuth();
 
     const [codigo, setCodigo] = useState(codigoInicial);
     const [buscando, setBuscando] = useState(codigoInicial.trim() !== '');
@@ -173,6 +176,24 @@ const ModalProductoOFF = ({ abierto, codigoInicial = '', onCerrar, onAgregado }:
         setErrorGuardar('');
 
         try {
+            // Antes de crear, verificar si ya existe un producto con este código
+            // de barras en Supabase (puede darse de alta desde OFF y no estar
+            // en el estado local del catálogo).
+            let existente = productos.find(p => p.codigo_barras === codigo.trim());
+            if (!existente) {
+                const query = supabase.from('productos').select('*').eq('codigo_barras', codigo.trim());
+                if (localId) query.eq('local_id', localId);
+                else if (local?.negocio_id) query.eq('negocio_id', local.negocio_id);
+                const { data } = await query.maybeSingle();
+                existente = (data ?? null) as Producto | undefined;
+            }
+
+            if (existente) {
+                // Ya existe en la base de datos: no crear de nuevo, agregarlo al carrito.
+                onAgregado(existente);
+                return;
+            }
+
             const datosProducto: Record<string, unknown> = {
                 nombre: nombreLimpio,
                 descripcion: null,
@@ -197,17 +218,40 @@ const ModalProductoOFF = ({ abierto, codigoInicial = '', onCerrar, onAgregado }:
             const producto = await agregarProducto(datosProducto as Omit<Producto, 'id' | 'local_id' | 'negocio_id' | 'creado_at' | 'updated_at' | 'alerta_enviada'>);
             onAgregado(producto);
         } catch (err: any) {
-            // Si el código de barras ya existe en este local/negocio (unique constraint),
-            // no es un error: usamos el producto existente y lo agregamos al carrito.
-            const esDuplicado = err?.code === '23505' || /duplicate|unique|ya existe/i.test(err?.message ?? '');
+            const supabaseErr = err?.error ?? err;
+            const esDuplicado = supabaseErr?.code === '23505'
+                || /duplicate|unique|ya existe|already exists/i.test(supabaseErr?.message ?? '')
+                || /duplicate|unique|ya existe|already exists/i.test(supabaseErr?.details ?? '');
             if (esDuplicado && codigo.trim()) {
-                const existente = productos.find(p => p.codigo_barras === codigo.trim());
+                // 1. Buscar en el estado local del catálogo
+                let existente = productos.find(p => p.codigo_barras === codigo.trim());
+
+                // 2. Si no está en el estado local (no se recargó el catálogo), consultar a Supabase directamente
+                if (!existente) {
+                    const query = supabase.from('productos').select('*').eq('codigo_barras', codigo.trim());
+                    if (localId) query.eq('local_id', localId);
+                    else if (local?.negocio_id) query.eq('negocio_id', local.negocio_id);
+                    const { data } = await query.maybeSingle();
+                    existente = (data ?? null) as Producto | undefined;
+                }
+
                 if (existente) {
                     onAgregado(existente);
                     return;
                 }
             }
-            const mensaje = err instanceof Error ? err.message : String(err ?? 'Error desconocido.');
+            let mensaje: string;
+            if (supabaseErr instanceof Error) {
+                mensaje = supabaseErr.message;
+            } else if (supabaseErr?.message) {
+                mensaje = supabaseErr.message;
+            } else if (supabaseErr?.details) {
+                mensaje = supabaseErr.details;
+            } else if (typeof supabaseErr === 'string') {
+                mensaje = supabaseErr;
+            } else {
+                mensaje = JSON.stringify(supabaseErr ?? 'Error desconocido.');
+            }
             setErrorGuardar(`No se pudo guardar en el catálogo: ${mensaje}`);
             console.error('Error guardando producto OFF:', err);
         } finally {
