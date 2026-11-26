@@ -24,7 +24,7 @@ interface Props {
  * El flag `eoff` indica si el producto existe en Open Food Facts.
  */
 const ModalProductoOFF = ({ abierto, codigoInicial = '', onCerrar, onAgregado }: Props) => {
-    const { agregarProducto, categorias } = useMenu();
+    const { agregarProducto, categorias, productos } = useMenu();
 
     const [codigo, setCodigo] = useState(codigoInicial);
     const [buscando, setBuscando] = useState(codigoInicial.trim() !== '');
@@ -196,8 +196,18 @@ const ModalProductoOFF = ({ abierto, codigoInicial = '', onCerrar, onAgregado }:
 
             const producto = await agregarProducto(datosProducto as Omit<Producto, 'id' | 'local_id' | 'negocio_id' | 'creado_at' | 'updated_at' | 'alerta_enviada'>);
             onAgregado(producto);
-        } catch (err) {
-            const mensaje = err instanceof Error ? err.message : 'Error desconocido.';
+        } catch (err: any) {
+            // Si el código de barras ya existe en este local/negocio (unique constraint),
+            // no es un error: usamos el producto existente y lo agregamos al carrito.
+            const esDuplicado = err?.code === '23505' || /duplicate|unique|ya existe/i.test(err?.message ?? '');
+            if (esDuplicado && codigo.trim()) {
+                const existente = productos.find(p => p.codigo_barras === codigo.trim());
+                if (existente) {
+                    onAgregado(existente);
+                    return;
+                }
+            }
+            const mensaje = err instanceof Error ? err.message : String(err ?? 'Error desconocido.');
             setErrorGuardar(`No se pudo guardar en el catálogo: ${mensaje}`);
             console.error('Error guardando producto OFF:', err);
         } finally {

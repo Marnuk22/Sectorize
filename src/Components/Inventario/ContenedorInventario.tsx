@@ -4,6 +4,7 @@ import { useMenu } from '../../context/MenuContext';
 import { useImpresoras } from '../../context/ImpresorasContext';
 import { useAuth } from '../../context/AuthContext';
 import { useModulos } from '../../hooks/useModulos';
+import { useEscaner } from '../../hooks/useEscaner';
 import { supabase } from '../../lib/supabase';
 import { imprimirEtiqueta } from '../../logic/impresion';
 import type { Producto } from '../../types';
@@ -46,6 +47,15 @@ const ContenedorInventario = () => {
     const [errorBorrar, setErrorBorrar] = useState('');
     const [duplicando, setDuplicando] = useState<Partial<DatosProducto> | null>(null);
     const [modalPrecios, setModalPrecios] = useState(false);
+
+    const handleEscaneoInventario = (codigo: string) => {
+        const existente = productos.find(p => p.codigo_barras === codigo);
+        if (existente) {
+            setModalProducto(existente);
+        } else {
+            setBusqueda(codigo);
+        }
+    };
 
     const productosFiltrados = productos.filter(p => {
         const catActiva = categorias.find(c => c.id === categoriaActiva);
@@ -154,6 +164,8 @@ const ContenedorInventario = () => {
             setSincronizandoTN(null);
         }
     };
+
+    useEscaner(handleEscaneoInventario, !modalEscaner);
 
     return (
         <div className="h-full flex flex-col bg-white overflow-hidden">
@@ -428,7 +440,17 @@ const ContenedorInventario = () => {
             <ModalEscanerCamara
                 abierto={modalEscaner}
                 onCerrar={() => setModalEscaner(false)}
-                onDetectar={codigo => { setBusqueda(codigo); setModalEscaner(false); }}
+                onDetectar={codigo => {
+                    setModalEscaner(false);
+                    const existente = productos.find(p => p.codigo_barras === codigo);
+                    if (existente) {
+                        // Código leído y producto existe: abre su menú de acciones (modal de edición)
+                        setModalProducto(existente);
+                    } else {
+                        // No existe en el catálogo: deja el código en el buscador para darlo de alta
+                        setBusqueda(codigo);
+                    }
+                }}
             />
 
             {confirmarBorrar && (
