@@ -102,7 +102,7 @@ export const MenuProvider = ({ children }: { children: ReactNode }) => {
         // Si se pide alcance a nivel negocio y hay negocio_id, traer todos los
         // productos del negocio (sin filtrar por sucursal específica).
         if (alcanceProductos === 'negocio' && negocioId) {
-            return supabase.from('productos').select('*').eq('negocio_id', negocioId).order('nombre');
+            return supabase.from('productos').select('*').eq('negocio_id', negocioId).order('nombre').range(0, 5000);
         }
 
         if (compartido && negocioId) {
@@ -110,10 +110,10 @@ export const MenuProvider = ({ children }: { children: ReactNode }) => {
                 .select('*, producto_sucursal!inner(stock_actual, stock_minimo, precio_venta, precio_costo)')
                 .eq('negocio_id', negocioId)
                 .eq('producto_sucursal.local_id', localId)
-                .order('nombre');
+                .order('nombre').range(0, 5000);
         }
 
-        return supabase.from('productos').select('*').eq('local_id', localId).order('nombre');
+        return supabase.from('productos').select('*').eq('local_id', localId).order('nombre').range(0, 5000);
     };
 
     // Punto único de carga del catálogo — lo usan tanto la carga inicial
