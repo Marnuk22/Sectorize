@@ -34,6 +34,8 @@ interface MenuContextType {
     editarCategoria: (id: string, nombre: string, icono?: string) => Promise<void>;
     borrarCategoria: (id: string) => Promise<void>;
     actualizarPreciosMasivo: (cambios: { id: string; precio_venta: number }[]) => Promise<void>;
+    alcanceProductos: 'local' | 'negocio';
+    setAlcanceProductos: (alcance: 'local' | 'negocio') => void;
 }
 
 const MenuContext = createContext<MenuContextType | undefined>(undefined);

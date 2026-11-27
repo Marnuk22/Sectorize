@@ -23,7 +23,7 @@ import { TrendingUp } from 'lucide-react';
 import { Etiqueta, MenuFlotante, TarjetaProducto } from '../ui/ComponentesBase';
 
 const ContenedorInventario = () => {
-    const { productos, categorias, cargando, toggleActivo,toggleFavorito, togglePublicado, agregarCategoria, borrarCategoria, borrarProducto, generarCodigoBarras, recargarProductos  } = useMenu();
+    const { productos, categorias, cargando, toggleActivo,toggleFavorito, togglePublicado, agregarCategoria, borrarCategoria, borrarProducto, generarCodigoBarras, recargarProductos, alcanceProductos, setAlcanceProductos } = useMenu();
     const { impresorasDeEtiquetas } = useImpresoras();
     const { negocio } = useAuth();
     const { tiene } = useModulos();
@@ -255,6 +255,14 @@ const ContenedorInventario = () => {
                     >
                         <RefreshCw size={16} /> Recargar catálogo
                     </button>
+                    <select
+                        value={alcanceProductos}
+                        onChange={e => setAlcanceProductos(e.target.value as 'local' | 'negocio')}
+                        className="border border-stone-200 rounded-xl text-sm px-2 py-2 text-stone-600 whitespace-nowrap shrink-0"
+                    >
+                        <option value="local">Sucursal</option>
+                        <option value="negocio">Todo el negocio</option>
+                    </select>
                     <button
                         onClick={() => setModalProducto(null)}
                         className="flex items-center gap-2 bg-violet-600 hover:bg-violet-700 text-white px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap shrink-0"
