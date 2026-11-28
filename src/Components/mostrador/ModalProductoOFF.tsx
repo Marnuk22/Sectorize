@@ -26,7 +26,7 @@ interface Props {
  * El flag `eoff` indica si el producto existe en Open Food Facts.
  */
 const ModalProductoOFF = ({ abierto, codigoInicial = '', onCerrar, onAgregado }: Props) => {
-    const { agregarProducto, categorias, productos } = useMenu();
+    const { agregarProducto, categorias, productos, recargarProductos } = useMenu();
     const { localId, local } = useAuth();
 
     const [codigo, setCodigo] = useState(codigoInicial);
@@ -191,6 +191,7 @@ const ModalProductoOFF = ({ abierto, codigoInicial = '', onCerrar, onAgregado }:
             if (existente) {
                 // Ya existe en la base de datos: no crear de nuevo, agregarlo al carrito.
                 onAgregado(existente);
+                await recargarProductos();
                 return;
             }
 
@@ -217,6 +218,7 @@ const ModalProductoOFF = ({ abierto, codigoInicial = '', onCerrar, onAgregado }:
 
             const producto = await agregarProducto(datosProducto as Omit<Producto, 'id' | 'local_id' | 'negocio_id' | 'creado_at' | 'updated_at' | 'alerta_enviada'>);
             onAgregado(producto);
+            await recargarProductos();
         } catch (err: any) {
             const supabaseErr = err?.error ?? err;
             const esDuplicado = supabaseErr?.code === '23505'
