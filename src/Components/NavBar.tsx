@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { useModulos } from '../hooks/useModulos';
+import { useAuth } from '../context/AuthContext';
 import { MODULOS } from '../config/modulos';
+import { puedeVerMonitoreo } from '../lib/monitorDev';
 import MenuUsuario, { type PanelUsuario } from './Usuario/MenuUsuario';
 import PanelLateral from './Usuario/PanelLateral';
 import PanelDatosLocal from './Usuario/PanelDatosLocal';
@@ -10,8 +12,9 @@ import PanelImpresoras from './Usuario/PanelImpresoras';
 import PanelCatalogo from './Usuario/PanelCatalogo';
 import PanelMiPlan from './Usuario/PanelMiPlan';
 import PanelEmpleados from './Usuario/PanelEmpleados';
+import { Activity } from 'lucide-react';
 
-export type SeccionPDV = 'sectores' | 'inventario' | 'ventas' | 'mostrador' | 'socios' | 'informe';
+export type SeccionPDV = 'sectores' | 'inventario' | 'ventas' | 'mostrador' | 'socios' | 'informe' | 'monitoreo';
 
 interface NavBarProps {
     seccionActiva: SeccionPDV;
@@ -25,6 +28,7 @@ const SECCION_POR_MODULO: Record<string, SeccionPDV> = {
     inventario: 'inventario',
     ventas: 'ventas',
     informe: 'informe',
+    monitoreo: 'monitoreo',
 };
 
 const TITULOS_PANEL: Record<PanelUsuario, string> = {
@@ -39,6 +43,7 @@ const TITULOS_PANEL: Record<PanelUsuario, string> = {
 
 const NavBar = ({ seccionActiva, setSeccionActiva }: NavBarProps) => {
     const { modulos } = useModulos();
+    const { local } = useAuth();
     // Si volvimos del callback de OAuth de Tiendanube (?tiendanube=...), hay
     // que abrir "Mi plan" directo, porque ese panel es el que lee y muestra
     // el resultado — si no, la página carga sin ningún panel abierto y el
@@ -56,6 +61,8 @@ const NavBar = ({ seccionActiva, setSeccionActiva }: NavBarProps) => {
             seccion: SECCION_POR_MODULO[m],
             config: MODULOS[m as keyof typeof MODULOS],
         }));
+
+    const puedeVerDev = puedeVerMonitoreo(local?.nombre, local?.id);
 
     const renderPanel = () => {
         switch (panelAbierto) {
@@ -97,6 +104,16 @@ const NavBar = ({ seccionActiva, setSeccionActiva }: NavBarProps) => {
                             </button>
                         );
                     })}
+                    {puedeVerDev && (
+                        <button
+                            key="monitoreo-dev"
+                            onClick={() => setSeccionActiva('monitoreo')}
+                            aria-current={seccionActiva === 'monitoreo' ? 'page' : undefined}
+                            className={`flex items-center gap-2 px-4 sm:px-5 py-2 rounded-lg text-sm font-medium transition-all whitespace-nowrap shrink-0 ${seccionActiva === 'monitoreo' ? 'bg-white text-violet-700 shadow-sm' : 'text-stone-500 hover:text-stone-700'}`}>
+                            <Activity size={16} />
+                            Monitoreo (Dev)
+                        </button>
+                    )}
                 </div>
             </nav>
 

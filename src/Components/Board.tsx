@@ -5,6 +5,7 @@ import ContenedorInventario from './Inventario/ContenedorInventario.tsx';
 import ContenedorMostrador from './mostrador/ContenedorMostrador.tsx';
 import ContenedorAfiliados from './afiliados/ContenedorAfiliados.tsx';
 import ContenedorInforme from './Informe/ContenedorInforme.tsx';
+import { DashboardMonitoreo } from './Monitoreo/DashboardMonitoreo.tsx';
 import BannerOffline from './BannerOffline.tsx';
 
 interface BoardProps {
@@ -48,6 +49,12 @@ const Board = ({ seccionActiva }: BoardProps) => {
                 return (
                     <div className="h-full animate-in fade-in slide-in-from-bottom-4 duration-500">
                         <ContenedorInforme />
+                    </div>
+                );
+            case 'monitoreo':
+                return (
+                    <div className="h-full animate-in fade-in slide-in-from-bottom-4 duration-500">
+                        <DashboardMonitoreo />
                     </div>
                 );
         }

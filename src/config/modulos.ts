@@ -1,6 +1,6 @@
-import { LayoutGrid, Package, DollarSign, Calculator, ShoppingCart, Users, BarChart3, ChefHat, Warehouse, FileText, type LucideIcon } from 'lucide-react';
+import { LayoutGrid, Package, DollarSign, Calculator, ShoppingCart, Users, BarChart3, ChefHat, Warehouse, FileText, Activity, type LucideIcon } from 'lucide-react';
 
-export type ModuloId = 'salon' | 'mostrador' | 'suscripciones' | 'inventario' | 'ventas' | 'arqueos' | 'informe' | 'produccion' | 'deposito' | 'facturacion';
+export type ModuloId = 'salon' | 'mostrador' | 'suscripciones' | 'inventario' | 'ventas' | 'arqueos' | 'informe' | 'produccion' | 'deposito' | 'facturacion' | 'monitoreo';
 
 export interface ModuloConfig {
     id:          ModuloId;
@@ -86,6 +86,17 @@ export const MODULOS: Record<ModuloId, ModuloConfig> = {
         nombre: 'Facturación',
         descripcion: 'Facturar ventas con Factumono',
         icono: FileText,
+        esNucleo: false,
+        oculto: true,
+    },
+    // Monitoreo del negocio: quién está usando la app ahora y métricas de visitas.
+    // Panel de desarrollador: oculto por defecto (oculto: true). Solo se muestra en
+    // el NavBar para los locales listados en VITE_DEV_MONITOR_LOCALS (.env).
+    monitoreo: {
+        id: 'monitoreo',
+        nombre: 'Monitoreo (Dev)',
+        descripcion: 'Usuarios activos y visitas por local',
+        icono: Activity,
         esNucleo: false,
         oculto: true,
     },

@@ -7,13 +7,14 @@ import PantallaInicio from './Components/PantallaInicio.tsx';
 import PantallaRestablecerPassword from './Components/Auth/PantallaRestablecerPassword.tsx';
 import AccesoSuscripcion from './Components/AccesoSuscripcion.tsx';
 import { AuthProvider, useAuth } from './context/AuthContext.tsx';
-import { SalonProvider, MenuProvider, VentasProvider, ImpresorasProvider, ConexionProvider, useMenu, useVentas } from './context';
+import { SalonProvider, MenuProvider, VentasProvider, ImpresorasProvider, ConexionProvider, MonitoreoProvider, useMenu, useVentas } from './context';
 import { MostradorProvider } from './context/MostradorContext';
 import { AfiliadosProvider } from './context/AfiliadosContext';
 import { IngredientesProvider } from './context/IngredientesContext';
 import { DepositosProvider } from './context/DepositosContext';
 import { useModulos } from './hooks/useModulos';
 import { useReconciliacionOffline } from './hooks/useReconciliacionOffline';
+import { puedeVerMonitoreo } from './lib/monitorDev';
 import ToastSincronizacion from './Components/ToastSincronizacion.tsx';
 
 // Orden de prioridad de las secciones y a qué módulo pertenecen
@@ -24,12 +25,14 @@ const SECCION_POR_MODULO: Record<string, seccionPdv> = {
     inventario: 'inventario',
     ventas: 'ventas',
     informe: 'informe',
+    monitoreo: 'monitoreo',
 };
-const ORDEN_MODULOS = ['salon', 'mostrador', 'suscripciones', 'inventario', 'ventas', 'informe'];
+const ORDEN_MODULOS = ['salon', 'mostrador', 'suscripciones', 'inventario', 'ventas', 'informe', 'monitoreo'];
 
 // Componente interno que ya tiene acceso a los módulos
 function LayoutPrincipal() {
     const { modulos } = useModulos();
+    const { local } = useAuth();
 
     // Etapa 4 del modo offline: al volver la conexión, procesa la cola de
     // ventas encoladas (Etapa 3) y refresca lo que haga falta. Vive acá (no
@@ -48,16 +51,20 @@ function LayoutPrincipal() {
 
     const [seccion, setSeccion] = useState<seccionPdv>(primeraSeccion());
 
-    // Si la sección activa no está disponible para este local, corregir
+    // Si la sección activa no está disponible para este local, corregir.
+    // 'monitoreo' es un panel de desarrollador: se permite aunque no esté en
+    // modulos[] del local, siempre que puedaVerMonitoreo lo autorice.
+    const puedeVerDev = puedeVerMonitoreo(local?.nombre, local?.id);
+
     useEffect(() => {
         const seccionesDisponibles = ORDEN_MODULOS
-            .filter(m => modulos.includes(m as any))
+            .filter(m => modulos.includes(m as any) || (m === 'monitoreo' && puedeVerDev))
             .map(m => SECCION_POR_MODULO[m]);
 
         if (seccionesDisponibles.length > 0 && !seccionesDisponibles.includes(seccion)) {
             setSeccion(seccionesDisponibles[0]);
         }
-    }, [modulos, seccion]);
+    }, [modulos, seccion, puedeVerDev]);
 
     return (
         <div className="h-full bg-gray-50 flex flex-col overflow-hidden">
@@ -90,27 +97,29 @@ function AppContent() {
     if (!user && !localId) return <PantallaInicio />;
 
     return (
-        <ConexionProvider>
-            <VentasProvider>
-                <MenuProvider>
-                    <SalonProvider>
-                        <MostradorProvider>
-                            <AfiliadosProvider>
-                                <IngredientesProvider>
-                                    <DepositosProvider>
-                                        <ImpresorasProvider>
-                                            <AccesoSuscripcion>
-                                                <LayoutPrincipal />
-                                            </AccesoSuscripcion>
-                                        </ImpresorasProvider>
-                                    </DepositosProvider>
-                                </IngredientesProvider>
-                            </AfiliadosProvider>
-                        </MostradorProvider>
-                    </SalonProvider>
-                </MenuProvider>
-            </VentasProvider>
-        </ConexionProvider>
+        <MonitoreoProvider>
+            <ConexionProvider>
+                <VentasProvider>
+                    <MenuProvider>
+                        <SalonProvider>
+                            <MostradorProvider>
+                                <AfiliadosProvider>
+                                    <IngredientesProvider>
+                                        <DepositosProvider>
+                                            <ImpresorasProvider>
+                                                <AccesoSuscripcion>
+                                                    <LayoutPrincipal />
+                                                </AccesoSuscripcion>
+                                            </ImpresorasProvider>
+                                        </DepositosProvider>
+                                    </IngredientesProvider>
+                                </AfiliadosProvider>
+                            </MostradorProvider>
+                        </SalonProvider>
+                    </MenuProvider>
+                </VentasProvider>
+            </ConexionProvider>
+        </MonitoreoProvider>
     );
 }
 

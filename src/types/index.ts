@@ -303,6 +303,52 @@ export interface Asistencia {
 }
 
 // ============================================
+// MONITOREO — sesiones activas y métricas de página
+// Tablas: sesiones_activas, eventos_visita (ver migración 20261201000000)
+// ============================================
+export interface SesionActiva {
+    id:            string;
+    user_id:       string;
+    nombre_usuario: string;
+    local_id:      string;
+    nombre_local:  string;
+    negocio_id:    string;
+    ruta:          string;
+    ultimo_latido: string;
+    creado_at:     string;
+    actualizado_at: string;
+}
+
+export interface EventoVisita {
+    id:         string;
+    visitor_id: string;
+    user_id:    string | null;
+    local_id:   string | null;
+    ruta:       string;
+    creado_at:  string;
+}
+
+export interface MetricasPagina {
+    visitantesUnicos: number;
+    visitasTotales:   number;
+    visitasHoy:       number;
+}
+
+export interface VisitaPorDia {
+    dia:       string; // YYYY-MM-DD
+    visitantes: number;
+    visitas:   number;
+}
+
+export interface SesionActivaUI {
+    id:            string;
+    nombreUsuario: string;
+    nombreLocal:   string;
+    ruta:          string;
+    hace:          string; // "hace 2 min"
+}
+
+// ============================================
 // TIPOS UI — solo frontend, nunca van a la DB
 // ============================================
 export type EstadoMesa = 'libre' | 'ocupada' | 'reservada';
