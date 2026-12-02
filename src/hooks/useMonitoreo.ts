@@ -250,8 +250,13 @@ export function useMetricasGlobales() {
     useEffect(() => {
         // eslint-disable-next-line react-hooks/set-state-in-effect -- carga inicial asíncrona
         cargarTodo();
-        const t = setInterval(cargarTodo, 60_000);
-        return () => clearInterval(t);
+        // Refresco rápido por si el primer latido todavía no llegó.
+        const rapido = setTimeout(cargarTodo, 5_000);
+        const t = setInterval(cargarTodo, 30_000);
+        return () => {
+            clearTimeout(rapido);
+            clearInterval(t);
+        };
     }, [cargarTodo]);
 
     return { sesionesActivas, metricas, visitasPorDia, cargando, tiempoTotalMinutos };
