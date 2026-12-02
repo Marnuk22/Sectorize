@@ -304,19 +304,17 @@ export interface Asistencia {
 
 // ============================================
 // MONITOREO — sesiones activas y métricas de página
-// Tablas: sesiones_activas, eventos_visita (ver migración 20261201000000)
+// Tablas: sesiones_activas, eventos_visita (ver migraciones 20261201000000 y 20261202000000)
 // ============================================
 export interface SesionActiva {
-    id:            string;
-    user_id:       string;
+    user_id:        string;
     nombre_usuario: string;
-    local_id:      string;
-    nombre_local:  string;
-    negocio_id:    string;
-    ruta:          string;
-    ultimo_latido: string;
-    creado_at:     string;
-    actualizado_at: string;
+    local_id:       string | null;
+    nombre_local:   string | null;
+    negocio_id:     string | null;
+    ruta:           string;
+    ultimo_latido:  string;
+    creado_at:      string;
 }
 
 export interface EventoVisita {
@@ -324,12 +322,14 @@ export interface EventoVisita {
     visitor_id: string;
     user_id:    string | null;
     local_id:   string | null;
+    negocio_id: string | null;
     ruta:       string;
     creado_at:  string;
 }
 
 export interface MetricasPagina {
     visitantesUnicos: number;
+    visitantesHoy:    number;
     visitasTotales:   number;
     visitasHoy:       number;
 }
@@ -341,7 +341,7 @@ export interface VisitaPorDia {
 }
 
 export interface SesionActivaUI {
-    id:            string;
+    user_id:       string;
     nombreUsuario: string;
     nombreLocal:   string;
     ruta:          string;

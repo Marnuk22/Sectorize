@@ -128,6 +128,10 @@ export function DashboardMonitoreo() {
                         Esta vista es de <b>desarrollador</b>: muestra datos de TODOS los locales que usan Vallis,
                         no solo de {local?.nombre}. Solo los locales listados en
                         <code className="font-mono text-stone-700">VITE_DEV_MONITOR_LOCALS</code> pueden verla.
+                        <br /><br />
+                        La lectura global requiere que el usuario tenga
+                        <code className="font-mono text-stone-700">app_metadata.dev_panel = true</code>.
+                        Si no ves datos de otros usuarios, cerrá sesión y volvé a entrar para refrescar el token.
                     </p>
                 </Tarjeta>
             )}
@@ -148,7 +152,7 @@ export function DashboardMonitoreo() {
                 />
                 <SeccionDatos
                     etiqueta="Visitantes únicos (hoy)"
-                    valor={metricas.visitasHoy}
+                    valor={metricas.visitantesHoy}
                     icono={<TrendingUp size={18} />}
                     tono="acento"
                 />
@@ -173,7 +177,7 @@ export function DashboardMonitoreo() {
                         {sesionesActivas.length > 0 ? (
                             sesionesActivas.map((s) => (
                                 <FilaDato
-                                    key={s.id}
+                                    key={s.user_id}
                                     etiqueta={s.nombre_usuario}
                                     valor={tiempoRelativo(s.ultimo_latido)}
                                     subetiqueta={s.ruta}

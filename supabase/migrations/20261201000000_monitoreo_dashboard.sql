@@ -3,6 +3,9 @@
 -- los usuarios de Vallis para poder ver cuánta gente y durante cuánto tiempo
 -- está usando la app, desde cualquier local.
 -- Aplicar en el SQL Editor de Supabase.
+--
+-- NOTA: el esquema y las políticas definitivas están en
+-- 20261202000000_monitoreo_fix.sql (idempotente).
 
 ------------------------------------------------------------
 -- 1) Sesiones activas (heartbeat cada ~30 s desde cada cliente)
